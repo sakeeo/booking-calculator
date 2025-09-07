@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Booking Paket Wisata</title>
+  <style>
+    body {
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      background: #f5f7fa;
+      padding: 20px;
+      color: #1f2937;
+    }
+    .container {
+      max-width: 1000px;
+      margin: auto;
+    }
+    h1 {
+      text-align: center;
+      color: #0d47a1;
+      margin-bottom: 24px;
+    }
+  .paket-list {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr); /* default desktop 4 kolom */
+  gap: 16px;
+}
+@media (max-width: 768px) {
+  .paket-list {
+    grid-template-columns: repeat(2, 1fr); /* mobile 2 kolom */
+  }
+}
+
+
+    
+    .paket {
+      border-radius: 12px;
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+      overflow: hidden;
+    }
+    .paket:hover {
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      border-color: #0d47a1;
+    }
+    .paket img {
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+    }
+    .paket .content {
+      padding: 12px;
+    }
+    .paket h3 {
+      font-size: 16px;
+      margin: 0 0 6px;
+      color: #111827;
+    }
+    .paket p {
+      color: #2563eb;
+      font-weight: bold;
+      margin: 0;
+    }
+    .form {
+      margin-top: 20px;
+      background: #fff;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+      border: 1px solid #e5e7eb;
+    }
+    .form h2 {
+      margin: 0 0 8px;
+      font-size: 20px;
+      color: #0d47a1;
+    }
+    .form p {
+      margin: 0 0 16px;
+      color: #374151;
+    }
+    label {
+      display: block;
+      margin: 12px 0 6px;
+      font-weight: 600;
+      font-size: 14px;
+      color: #111827;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 14px;
+      outline: none;
+      transition: border 0.2s;
+    }
+    input:focus, select:focus {
+      border-color: #0d47a1;
+    }
+    .total {
+      margin-top: 16px;
+      font-weight: bold;
+      font-size: 18px;
+      color: #2563eb;
+    }
+    .buttons {
+      margin-top: 20px;
+      display: flex;
+      gap: 12px;
+    }
+    button {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 15px;
+      transition: background 0.2s;
+    }
+    .submit {
+      background: #2563eb;
+      color: #fff;
+    }
+    .submit:hover {
+      background: #1e40af;
+    }
+    .back {
+      background: #f3f4f6;
+      color: #374151;
+    }
+    .back:hover {
+      background: #e5e7eb;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Booking Paket Wisata</h1>
+
+    <!-- Paket List -->
+    <div id="paketList" class="paket-list"></div>
+
+    <!-- Form -->
+    <div id="formSection" class="form" style="display:none;">
+      <h2 id="paketTitle"></h2>
+      <p id="paketPrice"></p>
+
+      <label for="arrival">Arrival Date</label>
+      <input type="date" id="arrival">
+
+      <label for="pax">Jumlah Pax</label>
+      <input type="number" id="pax" min="1" value="1">
+
+      <label for="akomodasi">Akomodasi</label>
+      <select id="akomodasi">
+        <option value="">-- Pilih Akomodasi --</option>
+      </select>
+
+      <div class="total" id="total">Total Biaya: Rp0</div>
+
+      <div class="buttons">
+        <button class="submit" onclick="handleSubmit()">Submit</button>
+        <button class="back" onclick="resetForm()">Kembali</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const paketWisata = [
+      { id: 1, name: "Bali Tour 3D2N", price: 2000000, img: "https://picsum.photos/400/200?random=1" },
+      { id: 2, name: "Lombok Tour 4D3N", price: 1500000, img: "https://picsum.photos/400/200?random=2" },
+      { id: 3, name: "Yogyakarta Heritage", price: 1200000, img: "https://picsum.photos/400/200?random=3" },
+      { id: 4, name: "Labuan Bajo Cruise", price: 3500000, img: "https://picsum.photos/400/200?random=4" },
+      { id: 5, name: "Raja Ampat Diving", price: 5000000, img: "https://picsum.photos/400/200?random=5" },
+      { id: 6, name: "Jakarta City Tour", price: 800000, img: "https://picsum.photos/400/200?random=6" },
+      { id: 7, name: "Bandung Kuliner Trip", price: 1000000, img: "https://picsum.photos/400/200?random=7" },
+      { id: 8, name: "Medan Danau Toba", price: 1800000, img: "https://picsum.photos/400/200?random=8" },
+      { id: 9, name: "Makassar Toraja Culture", price: 2200000, img: "https://picsum.photos/400/200?random=9" },
+      { id: 10, name: "Bromo Sunrise Trip", price: 1400000, img: "https://picsum.photos/400/200?random=10" },
+    ];
+
+    const akomodasiList = [
+      { id: 1, name: "Hotel Bintang 3", price: 500000 },
+      { id: 2, name: "Hotel Bintang 4", price: 1000000 },
+      { id: 3, name: "Villa Private Pool", price: 2000000 },
+    ];
+
+    let selectedPaket = null;
+    let selectedAkomodasi = null;
+
+    const paketListDiv = document.getElementById("paketList");
+    const formSection = document.getElementById("formSection");
+    const paketTitle = document.getElementById("paketTitle");
+    const paketPrice = document.getElementById("paketPrice");
+    const paxInput = document.getElementById("pax");
+    const akomodasiSelect = document.getElementById("akomodasi");
+    const totalDiv = document.getElementById("total");
+
+    // Render Paket
+    paketWisata.forEach(paket => {
+      const div = document.createElement("div");
+      div.className = "paket";
+      div.innerHTML = `
+        <img src="${paket.img}" alt="${paket.name}">
+        <div class="content">
+          <h3>${paket.name}</h3>
+          <p>Rp${paket.price.toLocaleString()}</p>
+        </div>`;
+      div.onclick = () => showForm(paket);
+      paketListDiv.appendChild(div);
+    });
+
+    // Render Akomodasi
+    akomodasiList.forEach(a => {
+      const opt = document.createElement("option");
+      opt.value = a.id;
+      opt.textContent = `${a.name} (Rp${a.price.toLocaleString()})`;
+      akomodasiSelect.appendChild(opt);
+    });
+
+    function showForm(paket) {
+      selectedPaket = paket;
+      paketTitle.textContent = paket.name;
+      paketPrice.textContent = `Harga Paket: Rp${paket.price.toLocaleString()}`;
+      formSection.style.display = "block";
+      paketListDiv.style.display = "none";
+      updateTotal();
+    }
+
+    function updateTotal() {
+      const pax = parseInt(paxInput.value) || 1;
+      const akomodasiId = parseInt(akomodasiSelect.value);
+      selectedAkomodasi = akomodasiList.find(a => a.id === akomodasiId);
+
+      let total = 0;
+      if (selectedPaket && selectedAkomodasi) {
+        total = (selectedPaket.price + selectedAkomodasi.price) * pax;
+      }
+      totalDiv.textContent = `Total Biaya: Rp${total.toLocaleString()}`;
+    }
+
+    paxInput.addEventListener("input", updateTotal);
+    akomodasiSelect.addEventListener("change", updateTotal);
+
+    function handleSubmit() {
+      const arrival = document.getElementById("arrival").value;
+      const pax = paxInput.value;
+
+      if (!arrival || !pax || !selectedAkomodasi) {
+        alert("Mohon lengkapi semua data!");
+        return;
+      }
+
+      const totalText = totalDiv.textContent;
+      alert(
+        `Booking berhasil!\n\nPaket: ${selectedPaket.name}\nTanggal: ${arrival}\nJumlah Pax: ${pax}\nAkomodasi: ${selectedAkomodasi.name}\n${totalText}`
+      );
+    }
+
+    function resetForm() {
+      formSection.style.display = "none";
+      paketListDiv.style.display = "grid";
+      document.getElementById("arrival").value = "";
+      paxInput.value = 1;
+      akomodasiSelect.value = "";
+      totalDiv.textContent = "Total Biaya: Rp0";
+    }
+  </script>
+</body>
+</html>
